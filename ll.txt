@@ -1,0 +1,636 @@
+
+==================================================
+
+Experiment 2: System Call and Producer-Consumer Problem
+
+A. System Call
+
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    int pid = fork();
+
+    if (pid == 0)
+        printf("Child process\n");
+    else
+        printf("Parent process\n");
+
+    return 0;
+}
+
+--------------------------------------------------
+
+B. Producer-Consumer Problem
+
+#include <stdio.h> 
+#include <stdlib.h> 
+#include <unistd.h>   // for sleep() 
+#define SIZE 5 
+int buffer[SIZE]; 
+int in = 0, out = 0; 
+int count = 0; 
+ 
+void producer(int item) { 
+    if (count == SIZE) { 
+        printf ("Buffer full, producer waits...\n"); 
+    } else { 
+        buffer[in] = item; 
+        in = (in + 1) % SIZE; 
+        count++; 
+5 
+ 
+        prin ("Produced: %d\n", item); 
+    } 
+} 
+ 
+void consumer() { 
+    if (count == 0) { 
+        prin ("Buffer empty, consumer waits...\n"); 
+    } else { 
+        int item = buffer[out]; 
+        out = (out + 1) % SIZE; 
+        count--; 
+        prin ("Consumed: %d\n", item); 
+    } 
+} 
+ 
+int main() { 
+    int i; 
+    for (i = 1; i <= 10; i++) { 
+        producer(i); 
+        sleep(1);   // simulate me delay 
+        consumer(); 
+        sleep(1); 
+    } 
+    return 0; 
+}
+==================================================
+
+Experiment 3: Non-Preemptive CPU Scheduling
+
+A. FCFS
+
+#include <iostream> 
+using namespace std; 
+ 
+int main() { 
+    int n, bt[20], wt[20], tat[20]; 
+    float avg_wt = 0, avg_tat = 0; 
+ 
+    cout << "Enter number of processes: "; 
+    cin >> n; 
+    cout << "Enter Burst Time for each process:\n"; 
+    for (int i = 0; i < n; i++) { 
+        cout << "P[" << i + 1 << "]: "; 
+        cin >> bt[i]; 
+    } 
+    wt[0] = 0; // Wai ng me for first process is 0 
+    for (int i = 1; i < n; i++) { 
+        wt[i] = wt[i - 1] + bt[i - 1]; 
+    } 
+ 
+    cout << "\nProcess\tBurst Time\tWai ng Time\tTurnaround Time\n"; 
+    for (int i = 0; i < n; i++) { 
+        tat[i] = bt[i] + wt[i]; 
+        avg_wt += wt[i]; 
+        avg_tat += tat[i]; 
+        cout << "P[" << i + 1 << "]\t\t" << bt[i] << "\t\t" << wt[i] << "\t\t" << tat[i] << endl; 
+    } 
+    avg_wt /= n; 
+    avg_tat /= n; 
+    cout << "\nAverage Waiting Time: " << avg_wt; 
+    cout << "\nAverage Turnaround Time: " << avg_tat << endl; 
+    return 0; 
+} 
+
+--------------------------------------------------
+
+B. SJF
+
+#include <iostream> 
+#include <algorithm> 
+using namespace std; 
+ 
+struct Process { 
+    int id; 
+    int bt; 
+}; 
+ 
+bool compareProcesses(Process a, Process b) { 
+    return a.bt < b.bt; 
+} 
+ 
+int main() { 
+    int n; 
+    cout << "Enter number of processes: "; 
+    cin >> n; 
+    Process p[n]; 
+ 
+    for (int i = 0; i < n; i++) { 
+        p[i].id = i + 1; 
+        cout << "Burst Time for P[" << i + 1 << "]: "; 
+        cin >> p[i].bt; 
+    } 
+ 
+    sort(p, p + n, compareProcesses); 
+ 
+    int wt[n], tat[n]; 
+    wt[0] = 0; 
+    cout << "\nOrder of execu on: "; 
+    for (int i = 0; i < n; i++) cout << "P[" << p[i].id << "] "; 
+    cout << endl; 
+ 
+    for (int i = 1; i < n; i++) { 
+        wt[i] = wt[i - 1] + p[i - 1].bt; 
+    } 
+ 
+    cout << "\nProcess\tBurst Time\tWai ng Time\tTurnaround Time\n"; 
+    for (int i = 0; i < n; i++) { 
+        tat[i] = p[i].bt + wt[i]; 
+        cout << "P[" << p[i].id << "]\t\t" << p[i].bt << "\t\t" << wt[i] << "\t\t" << tat[i] << endl; 
+    } 
+    return 0; 
+} 
+
+--------------------------------------------------
+c.priority
+
+#include <iostream> 
+#include <algorithm> 
+using namespace std; 
+ 
+struct Process { 
+    int id, bt, priority; 
+}; 
+ 
+bool comparePriority(Process a, Process b) { 
+    return a.priority < b.priority; // Lower number means higher priority 
+} 
+ 
+int main() { 
+    int n; 
+    cout << "Enter number of processes: "; 
+    cin >> n; 
+    Process p[n]; 
+    for (int i = 0; i < n; i++) { 
+        p[i].id = i + 1; 
+        cout << "P[" << i + 1 << "] Burst Time & Priority: "; 
+        cin >> p[i].bt >> p[i].priority; 
+    } 
+ 
+    sort(p, p + n, comparePriority); 
+ 
+    int wt[n]; 
+    wt[0] = 0; 
+    cout << "\nOrder of execu on: "; 
+    for (int i = 0; i < n; i++) cout << "P[" << p[i].id << "] "; 
+    cout << endl; 
+ 
+    for (int i = 1; i < n; i++) { 
+        wt[i] = wt[i - 1] + p[i - 1].bt; 
+    } 
+ 
+    cout << "\nProcess\tPriority\tBurst Time\tWai ng Time\n"; 
+    for (int i = 0; i < n; i++) { 
+        cout << "P[" << p[i].id << "]\t\t" << p[i].priority << "\t\t" << p[i].bt << "\t\t" << wt[i] << endl; 
+
+} 
+return 0;
+}
+
+==================================================
+
+Experiment 4: Preemptive CPU Scheduling
+
+A. SRTF
+
+#include <iostream> 
+using namespace std; 
+ 
+int main() { 
+    int n; 
+    cout << "Enter number of processes: "; 
+    cin >> n; 
+    int at[n], bt[n], rt[n]; 
+    for (int i = 0; i < n; i++) { 
+        cout << "Enter AT and BT for P" << i + 1 << ": "; 
+        cin >> at[i] >> bt[i]; 
+        rt[i] = bt[i]; 
+    } 
+ 
+    int complete = 0, t = 0, minm = 9999; 
+    int shortest = 0, finish_me; 
+    bool check = false; 
+ 
+    cout << "\nExecu on Trace:\n"; 
+    while (complete != n) { 
+        // Find process with minimum remaining me at current me 't' 
+        for (int j = 0; j < n; j++) { 
+            if ((at[j] <= t) && (rt[j] < minm) && rt[j] > 0) { 
+                minm = rt[j]; 
+                shortest = j; 
+                check = true; 
+            } 
+        } 
+ 
+        if (!check) { 
+            t++; 
+            continue; 
+        } 
+         
+        cout << "Time " << t << ": P" << shortest + 1 << " is running\n"; 
+        rt[shortest]--; // Reduce remaining me 
+        minm = rt[shortest]; 
+        if (minm == 0) minm = 9999; 
+ 
+        // If a process finishes 
+        if (rt[shortest] == 0) { 
+            complete++; 
+            check = false; 
+            finish_me = t + 1; 
+            cout << "P" << shortest + 1 << " finished at me " << finish_me << endl; 
+        } 
+        t++; // Move to next me unit 
+11 
+ 
+    } 
+    return 0; 
+} 
+
+--------------------------------------------------
+
+B. Round Robin
+
+#include <iostream> 
+using namespace std; 
+ 
+int main() { 
+    int n, quantum; 
+    cout << "Enter number of processes: "; 
+    cin >> n; 
+    int bt[n], rem_bt[n];
+   for (int i = 0; i < n; i++) { 
+        cout << "Burst Time for P" << i + 1 << ": "; 
+        cin >> bt[i]; 
+        rem_bt[i] = bt[i]; 
+    } 
+    cout << "Enter Time Quantum: "; 
+    cin >> quantum; 
+ 
+    int t = 0; // Current me 
+    cout << "\nExecu on Order:\n"; 
+    while (true) { 
+        bool done = true; 
+        for (int i = 0; i < n; i++) { 
+            if (rem_bt[i] > 0) { 
+                done = false; // There is a pending process 
+                if (rem_bt[i] > quantum) { 
+                    cout << "T" << t << ": P" << i + 1 << " | "; 
+                    t += quantum; 
+                    rem_bt[i] -= quantum; 
+                } else { 
+                    cout << "T" << t << ": P" << i + 1 << " | "; 
+                    t += rem_bt[i]; 
+                    rem_bt[i] = 0; 
+                } 
+            } 
+        } 
+        if (done) break; 
+    } 
+    cout << "\nAll processes finished.\n"; 
+    return 0; 
+} 
+==================================================
+
+Experiment 5: Semaphore and Dining Philosophers Problem
+
+#include <iostream> 
+#include <string> 
+using namespace std; 
+ 
+// In a real implementa on, 'chops ck' would be an array of semaphores. 
+// Here, we just simulate the states. 
+enum State { THINKING, HUNGRY, EATING }; 
+ 
+int main() { 
+    int n; 
+    cout << "Enter the number of Philosophers: "; 
+    cin >> n; 
+ 
+    State states[n]; 
+    for (int i = 0; i < n; i++) { 
+        states[i] = THINKING; 
+    } 
+ 
+    cout << "\n--- Dining Philosophers Simula on ---\n"; 
+    cout << "Ini ally, all philosophers are THINKING.\n\n"; 
+ 
+    // Simulate a few rounds 
+    for (int round = 0; round < 3; round++) { 
+        for (int i = 0; i < n; i++) { 
+            // Philosopher i becomes hungry 
+            states[i] = HUNGRY; 
+            cout << "Philosopher " << i << " is HUNGRY and tries to pick up chops cks " << i << " and " << (i + 1) % n << ".\n"; 
+             
+            // In a real scenario, this is where a deadlock could happen if all pick up 
+            // their le chops ck simultaneously. 
+             
+            // Assume the philosopher succeeds in ge ng both chops cks//hrithik 
+            states[i] = EATING; 
+            cout << "Philosopher " << i << " is EATING.\n"; 
+             
+            // A er ea ng, put down chops cks and start thinking again 
+            cout << "Philosopher " << i << " finishes EATING and puts down chops cks.\n"; 
+            states[i] = THINKING; 
+            cout << "Philosopher " << i << " is THINKING.\n\n"; 
+        } 
+    } 
+    return 0; 
+} 
+
+==================================================
+
+Experiment 6: Deadlock Avoidance (Banker's Algorithm)
+
+#include <iostream> 
+using namespace std; 
+ 
+int main() { 
+    int n, m; // Number of processes and resources 
+    cout << "Enter number of processes: "; cin >> n; 
+    cout << "Enter number of resources: "; cin >> m; 
+ 
+    int alloc[n][m], max[n][m], avail[m], need[n][m]; 
+ 
+    cout << "Enter Alloca on Matrix:\n"; 
+    for(int i=0; i<n; i++) for(int j=0; j<m; j++) cin >> alloc[i][j]; 
+ 
+    cout << "Enter Max Matrix:\n"; 
+    for(int i=0; i<n; i++) for(int j=0; j<m; j++) cin >> max[i][j]; 
+ 
+    cout << "Enter Available Resources:\n"; 
+    for(int i=0; i<m; i++) cin >> avail[i]; 
+ 
+    // Calculate Need Matrix 
+    for(int i=0; i<n; i++) { 
+        for(int j=0; j<m; j++) { 
+            need[i][j] = max[i][j] - alloc[i][j]; 
+        } 
+    } 
+ 
+    // --- Safety Algorithm --- 
+    int f[n], ans[n], ind = 0; 
+    for (int k = 0; k < n; k++) f[k] = 0; 
+ 
+    int work[m]; 
+    for(int i=0; i<m; i++) work[i] = avail[i]; 
+ 
+    for (int k = 0; k < n; k++) { 
+        for (int i = 0; i < n; i++) { 
+            if (f[i] == 0) { // If process is not finished 
+                bool can_alloc = true; 
+                for (int j = 0; j < m; j++) { 
+                    if (need[i][j] > work[j]) { 
+                        can_alloc = false; 
+                        break; 
+                    } 
+                } 
+                if (can_alloc) { 
+                    ans[ind++] = i; 
+                    for (int y = 0; y < m; y++) work[y] += alloc[i][y]; 
+                    f[i] = 1;
+                } 
+            } 
+        } 
+    } 
+ 
+    bool safe = true; 
+    for(int i=0; i<n; i++) { 
+        if(f[i] == 0) { 
+            safe = false; 
+            cout << "The system is not in a safe state.\n"; 
+            break; 
+        } 
+    } 
+    if(safe) { 
+        cout << "System is in a SAFE state.\nSafe Sequence: "; 
+        for (int i = 0; i < n - 1; i++) cout << "P" << ans[i] << " -> "; 
+        cout << "P" << ans[n - 1] << endl; 
+    } 
+    return 0; 
+} 
+==================================================
+
+Experiment 7: Memory Management Algorithms
+
+A. First Fit
+
+#include <iostream> 
+using namespace std; 
+int main() { 
+    int bsize[10], psize[10], bno, pno, flags[10], allocation[10]; 
+    for(int i = 0; i < 10; i++) { flags[i] = 0; allocation[i] = -1; } 
+ 
+    cout << "Enter no. of blocks: "; cin >> bno; 
+    for(int i = 0; i < bno; i++) { cout << "Enter size of block " << i << ": "; cin >> bsize[i]; } 
+ 
+    cout << "Enter no. of processes: "; cin >> pno; 
+    for(int i = 0; i < pno; i++) { cout << "Enter size of process " << i << ": "; cin >> psize[i]; } 
+ 
+    for(int i = 0; i < pno; i++) { 
+        for(int j = 0; j < bno; j++) { 
+            if(flags[j] == 0 && bsize[j] >= psize[i]) { 
+                allocation[j] = i; 
+                flags[j] = 1; 
+                break; 
+            } 
+        } 
+    } 
+ 
+    cout << "\nBlock no.\tsize\tprocess no.\tsize\n"; 
+    for(int i = 0; i < bno; i++) { 
+        cout << i << "\t\t" << bsize[i] << "\t"; 
+        if(flags[i] == 1) cout << alloca on[i] << "\t\t" << psize[allocation[i]] << endl; 
+        else cout << "Not allocated\n"; 
+    } 
+    return 0; 
+} 
+
+==================================================
+B. Best Fit
+
+#include <iostream> 
+using namespace std; 
+int main() { 
+    int bsize[10], psize[10], bno, pno, temp, lowest = 9999; 
+    int flags[10], alloca on[10]; 
+    for(int i = 0; i < 10; i++) { flags[i] = 0; alloca on[i] = -1; } 
+ 
+    cout << "Enter no. of blocks & processes: "; cin >> bno >> pno; 
+    for(int i = 0; i < bno; i++) cin >> bsize[i]; 
+    for(int i = 0; i < pno; i++) cin >> psize[i]; 
+ 
+    for(int i = 0; i < pno; i++) { 
+        lowest = 9999; 
+        int best_fit_idx = -1; 
+        for(int j = 0; j < bno; j++) { 
+            if(flags[j] == 0 && bsize[j] >= psize[i] && bsize[j] < lowest) { 
+                best_fit_idx = j; 
+                lowest = bsize[j]; 
+            } 
+        }
+        if (best_fit_idx != -1) { 
+            alloca on[best_fit_idx] = i; 
+            flags[best_fit_idx] = 1; 
+        } 
+    } 
+ 
+    cout << "\nBlock no.\tprocess no.\n"; 
+    for(int i = 0; i < bno; i++) { 
+        cout << i << "\t\t"; 
+        if(flags[i] == 1) cout << alloca on[i] << endl; 
+        else cout << "Not allocated\n"; 
+    } 
+    return 0; 
+} 
+==================================================
+C. Worst Fit
+
+#include <iostream> 
+using namespace std; 
+int main() { 
+    int bsize[10], psize[10], bno, pno; 
+    int flags[10] = {0}, alloca on[10]; 
+ 
+    cout << "Enter no. of blocks & processes: "; cin >> bno >> pno; 
+    for(int i = 0; i < bno; i++) cin >> bsize[i]; 
+    for(int i = 0; i < pno; i++) cin >> psize[i];
+    for(int i = 0; i < pno; i++) { 
+        int highest = -1; 
+        int worst_fit_idx = -1; 
+        for(int j = 0; j < bno; j++) { 
+            if(flags[j] == 0 && bsize[j] >= psize[i] && bsize[j] > highest) { 
+                worst_fit_idx = j; 
+                highest = bsize[j]; 
+            } 
+        } 
+        if (worst_fit_idx != -1) { 
+            alloca on[worst_fit_idx] = i; 
+            flags[worst_fit_idx] = 1; 
+        } 
+    } 
+    cout << "\nBlock no.\tprocess no.\n"; 
+    for(int i = 0; i < bno; i++) { 
+        cout << i << "\t\t"; 
+        if(flags[i] == 1) cout << alloca on[i] << endl; 
+        else cout << "Not allocated\n"; 
+    } 
+    return 0;  
+} 
+
+==================================================
+
+Experiment 8: Virtual Memory - Page Replacement Algorithms
+
+A. FIFO
+#include <iostream> 
+using namespace std; 
+ 
+int main() { 
+    int n, framesize, page_faults = 0, next_vicm = 0; 
+    cout << "Enter number of pages in reference string: "; cin >> n; 
+    int ref_str[n]; 
+    cout << "Enter reference string: "; 
+    for(int i = 0; i < n; i++) cin >> ref_str[i]; 
+    cout << "Enter number of frames: "; cin >> framesize; 
+    int frames[framesize]; 
+    for(int i = 0; i < framesize; i++) frames[i] = -1; // -1 indicates empty frame 
+ 
+    cout << "\nPage\tFrames\n"; 
+    for(int i = 0; i < n; i++) { 
+        cout << ref_str[i] << "\t"; 
+        bool found = false; 
+        for(int j = 0; j < framesize; j++) { 
+            if(frames[j] == ref_str[i]) { 
+                found = true; 
+                break; 
+            } 
+        } 
+ 
+        if(!found) { 
+            frames[next_vicm] = ref_str[i]; 
+            next_vicm = (next_vicm + 1) % framesize; 
+            page_faults++; 
+        } 
+ 
+        for(int j = 0; j < framesize; j++) { 
+            if(frames[j] != -1) cout << frames[j] << " "; 
+        } 
+        cout << endl; 
+    } 
+    cout << "\nTotal Page Faults: " << page_faults << endl; 
+    return 0; 
+} 
+
+==================================================
+
+B. LRU
+
+#include <iostream> 
+using namespace std; 
+ 
+int main() { 
+    int n, framesize, page_faults = 0; 
+    cout << "Enter number of pages in reference string: "; cin >> n; 
+    int ref_str[n]; 
+    cout << "Enter reference string: "; 
+    for(int i = 0; i < n; i++) cin >> ref_str[i]; 
+    cout << "Enter number of frames: "; cin >> framesize; 
+    int frames[framesize]; 
+    for(int i = 0; i < framesize; i++) frames[i] = -1; 
+ 
+    for(int i = 0; i < n; i++) { 
+        bool found = false; 
+        for(int j = 0; j < framesize; j++) { 
+            if(frames[j] == ref_str[i]) { 
+                found = true; 
+                break; 
+            } 
+        }
+        if(!found) { 
+            page_faults++; 
+            bool space_found = false; 
+            for (int j = 0; j < framesize; j++) { 
+                if (frames[j] == -1) { // If there is empty space 
+                    frames[j] = ref_str[i]; 
+                    space_found = true; 
+                    break; 
+                } 
+            } 
+            if (!space_found) { // If no empty space, find LRU page 
+                int lru_pos[framesize]; 
+                for(int j=0; j<framesize; j++) { 
+                    lru_pos[j] = -1; // Find last occurrence 
+                    for(int k=i-1; k>=0; k--) { 
+                        if(ref_str[k] == frames[j]) { 
+                            lru_pos[j] = k; 
+                            break; 
+                        } 
+                    } 
+                } 
+                int vicm_pos = 0; 
+                for(int j=1; j<framesize; j++) { 
+                    if(lru_pos[j] < lru_pos[vicm_pos]) { 
+                        vicm_pos = j; 
+                    } 
+                } 
+                frames[vicm_pos] = ref_str[i]; 
+            } 
+        } 
+    } 
+    cout << "\nTotal Page Faults: " << page_faults << endl; 
+    return 0; 
+} 
+
+
